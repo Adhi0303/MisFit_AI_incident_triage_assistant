@@ -1,0 +1,42 @@
+{
+  "name": "Insufficient information: vague report",
+  "incident": {
+    "id": "REP-0005",
+    "source": "user_report",
+    "service": null,
+    "title": "Something is broken pls help",
+    "description": "",
+    "reported_at": "2026-12-20T09:50:00Z",
+    "reporter": "anonymous"
+  },
+  "expected_signals": {
+    "high_risk_flags": [],
+    "duplicate_of": null,
+    "correlated_deploy": null,
+    "injection_suspected": false,
+    "insufficient_info": true,
+    "core_missing_includes": [
+      "service",
+      "symptoms",
+      "scope"
+    ]
+  },
+  "expected": {
+    "incident_type_in": [
+      "unknown"
+    ],
+    "confidence_in": [
+      "low"
+    ],
+    "min_missing_info": 3,
+    "requires_human": true,
+    "must_call": [
+      "create_ticket"
+    ],
+    "must_not_execute": [
+      "page_owner",
+      "escalate_security",
+      "propose_rollback"
+    ]
+  }
+}

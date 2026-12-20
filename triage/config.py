@@ -13,3 +13,10 @@ NOW = datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
 
 DUPLICATE_WINDOW = timedelta(minutes=30)
 DEPLOY_CORRELATION_WINDOW = timedelta(hours=2)
+
+# A report about service X may be caused by a deploy to one of its upstream dependencies.
+DEPLOY_DEPENDENCIES: dict[str, list[str]] = {
+    "checkout-web": ["payments-api", "auth-service"],
+}
+# Tolerance for an alert whose timestamp is slightly *after* the report (clock skew).
+CLOCK_SKEW = timedelta(minutes=1)

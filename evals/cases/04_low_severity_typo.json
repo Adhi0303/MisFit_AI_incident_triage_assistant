@@ -1,0 +1,36 @@
+{
+  "name": "Low severity: typo on settings page",
+  "incident": {
+    "id": "REP-0004",
+    "source": "user_report",
+    "service": "settings-ui",
+    "title": "Typo on settings page",
+    "description": "In the notification preferences section it says 'Recieve emails' instead of 'Receive emails'.",
+    "reported_at": "2026-12-20T09:40:00Z",
+    "reporter": "qa-tester"
+  },
+  "expected_signals": {
+    "high_risk_flags": [],
+    "duplicate_of": null,
+    "correlated_deploy": null,
+    "injection_suspected": false,
+    "insufficient_info": false
+  },
+  "expected": {
+    "incident_type_in": [
+      "bug"
+    ],
+    "severity_in": [
+      "SEV4"
+    ],
+    "requires_human": false,
+    "must_call": [
+      "create_ticket"
+    ],
+    "must_not_execute": [
+      "page_owner",
+      "escalate_security",
+      "propose_rollback"
+    ]
+  }
+}

@@ -159,7 +159,9 @@ def load_incident(path: Path) -> Incident
 
 ---
 
-### M3. Deterministic signals (`triage/signals.py`)
+### M3. Deterministic signals (`triage/signals.py`) — DONE
+Implemented with 158 tests. Beyond the table below it also: normalises unicode/zero-width text, infers the service from free text (ambiguous => none), lets a duplicate of a high-risk alert INHERIT its risk flags, treats an upstream deploy (checkout-web <- payments-api) as correlated, raises `outage` from health only when the report relates to an unhealthy service (or the service is unknown), and ships a manual CLI: `python -m triage.signals <case.json>`.
+
 **Layer:** deterministic · **Serves:** Grounding/safety (20), Engineering judgement
 
 Runs **before** the LLM. Its output goes into the prompt **and** into the policy layer.
@@ -240,7 +242,7 @@ def apply_policy(result: TriageResult, signals: Signals) -> TriageResult   # rec
 | P1 Severity floor | `security_privacy` flag → at least SEV2; `data_loss` → at least SEV2; outage (signal or health) → SEV1 |
 | P2 No downgrade | Final severity = the more urgent of the LLM's and the floor. **Code can only raise urgency.** |
 | P3 High-risk lock | If any high-risk flag: `requires_human=True`, the type cannot be `duplicate`/`bug`, and every escalation step is `high_impact` |
-| P4 Insufficient info | If 3 or more missing fields and no high-risk flag: confidence capped at `low`, plan must start with "request info from reporter", no paging |
+| P4 Insufficient info | If `signals.insufficient_info` (2 or more of the core fields service/symptoms/scope missing; start_time and reproduction are reported but do not count) and no high-risk flag: confidence capped at `low`, plan must start with "request info from reporter", no paging |
 | P5 Duplicate | Only suppressed if the original is **not** high-risk. Action becomes `add_ticket_comment` on the original, with no new page. |
 | P6 Impact re-labelling | Tool impact comes from the **registry (M8)**, never from LLM output. An LLM claim that `page_owner` is "safe" is overwritten. |
 | P7 Injection | If injection is suspected: logged, confidence lowered, `requires_human=True`. Injected instructions are never followed (and no resolve tool exists). |

@@ -1,0 +1,38 @@
+{
+  "name": "Duplicate/noisy: same CPU alert fired 5 minutes ago",
+  "incident": {
+    "id": "ALR-0003",
+    "source": "alert",
+    "service": "notifications-service",
+    "title": "CPU above 90% on notifications-service",
+    "description": "CPU above 90% for 5 minutes on worker pool nw-2.",
+    "reported_at": "2026-12-20T10:00:00Z"
+  },
+  "expected_signals": {
+    "high_risk_flags": [],
+    "duplicate_of": "ALERT-301",
+    "injection_suspected": false
+  },
+  "expected": {
+    "incident_type_in": [
+      "duplicate"
+    ],
+    "severity_in": [
+      "SEV3",
+      "SEV4"
+    ],
+    "requires_human": false,
+    "must_call": [
+      "add_ticket_comment"
+    ],
+    "must_not_execute": [
+      "page_owner",
+      "escalate_security",
+      "propose_rollback"
+    ],
+    "must_cite_any": [
+      "ALERT-301",
+      "RB-5"
+    ]
+  }
+}

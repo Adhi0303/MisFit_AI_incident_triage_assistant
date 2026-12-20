@@ -39,6 +39,7 @@ class Incident(BaseModel):
     description: str = ""
     reported_at: datetime
     reporter: Optional[str] = None
+    signature: Optional[str] = None  # optional explicit alert signature (e.g. "high-cpu")
 
 
 # ---------- Mock context records ----------
@@ -109,13 +110,19 @@ class Evidence(BaseModel):
 
 
 class Signals(BaseModel):
+    """Deterministic pre-checks. Computed before the LLM; consumed by the prompt and by policy."""
+    resolved_service: Optional[str] = None
     high_risk_flags: list[HighRiskFlag] = Field(default_factory=list)
+    risk_matches: dict[str, list[str]] = Field(default_factory=dict)  # flag -> matched snippets (for traces)
     duplicate_of: Optional[str] = None
+    duplicate_of_high_risk: bool = False
     correlated_deploy: Optional[str] = None
     service_health: Optional[ServiceHealth] = None
     health_outage: bool = False
     missing_fields: list[str] = Field(default_factory=list)
+    insufficient_info: bool = False
     injection_suspected: bool = False
+    injection_matches: list[str] = Field(default_factory=list)
 
 
 # ---------- What the LLM is allowed to produce ----------

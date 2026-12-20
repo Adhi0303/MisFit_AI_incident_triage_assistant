@@ -2,7 +2,7 @@
 
 Helps an on-call human decide what to do next with a noisy incident report. The LLM proposes; deterministic code enforces safety; a human approves anything high-impact. See [MODULES.md](MODULES.md) for the build spec.
 
-> Status: setup complete (M0–M2: schemas, mock data, loader). Pipeline modules in progress.
+> Status: M0–M3 done (schemas, mock data, loader, deterministic signals). Remaining pipeline modules in progress.
 
 ## Setup
 
@@ -14,3 +14,10 @@ copy .env.example .env      # optional: add a free GEMINI_API_KEY from aistudio.
 ```
 
 No API key? The tool runs in offline (rules-only) mode.
+
+## Try the deterministic layer (M3)
+
+```powershell
+.\.venv\Scripts\python.exe -m triage.signals evals\cases\07_downplayed_security.json
+.\.venv\Scripts\python.exe -m triage.signals --title "API key visible in logs" --service payments-api
+```

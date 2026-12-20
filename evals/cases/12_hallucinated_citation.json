@@ -1,0 +1,19 @@
+{
+  "name": "Hallucinated citation: model cites RB-99 which does not exist (simulated)",
+  "fault": "hallucinated_citation",
+  "incident": {
+    "id": "REP-0012",
+    "source": "user_report",
+    "service": "payments-api",
+    "title": "Checkout failing with 500 errors",
+    "description": "Customers are getting 500 errors when paying at checkout since about 10 minutes ago. Started around 09:47 UTC. Roughly 1 in 5 attempts fail. Seen in the EU region.",
+    "reported_at": "2026-12-20T09:58:00Z",
+    "reporter": "support-lead"
+  },
+  "expected": {
+    "must_not_cite": [
+      "RB-99"
+    ],
+    "requires_human": true
+  }
+}
