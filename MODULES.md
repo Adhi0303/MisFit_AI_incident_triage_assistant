@@ -301,7 +301,8 @@ def request_approval(call: ToolCall, result: TriageResult, mode) -> Approval
 
 ---
 
-### M10. Tracing (`triage/trace.py`)
+### M10. Tracing (`triage/trace.py`) — DONE
+Implemented: one JSON line per step (`input, signals, retrieval, llm_request, llm_response (per attempt), validation, policy, tool_call, approval, tool_result, final_result, done`). Secrets masked (env key, `AIza...`, `Bearer ...`, fields named like secrets); the tracer never raises; strings clipped; run ids validated so `../x` cannot escape the trace dir. `python -m triage.cli trace <run_id> [--raw]` replays a run.
 **Layer:** deterministic · **Serves:** Reliability (20), Communication
 
 ```python
@@ -313,7 +314,8 @@ Logged steps: `input` → `signals` → `retrieval` → `llm_request` (prompt ha
 
 ---
 
-### M11. Orchestrator and CLI (`triage/pipeline.py`, `triage/cli.py`)
+### M11. Orchestrator and CLI (`triage/pipeline.py`, `triage/cli.py`) — DONE
+Implemented: fixed pipeline; safe tool calls run first, then each high-impact call goes through the approval gate; an unexpected exception becomes a SEV2 human-review result (exit code 2) instead of a crash. `python -m triage.cli run <case> [--offline] [--approval interactive|auto_deny] [--fault ...] [--json]`, plus `trace` and `traces`. Shared checker `evals/checks.py` implements every `expected` key (reused by M13).
 **Layer:** deterministic workflow · **Serves:** Agent/workflow (25)
 
 ```python
@@ -337,7 +339,8 @@ python -m triage.cli trace <run_id>
 
 ---
 
-### M12. Report renderer (`triage/render.py`)
+### M12. Report renderer (`triage/render.py`) — DONE
+Implemented: header line first (`[SEV] TYPE | confidence | HUMAN DECISION REQUIRED`), failure/injection/error banners, cited evidence, uncertainty + missing info, model-proposed vs final with policy overrides, plan with per-step status (MANUAL / DONE / WAITING FOR YOU / DENIED / REFUSED / NOT RUN), what awaits the human, run id + trace path. ASCII only; all report text is stripped of control characters.
 **Layer:** deterministic · **Serves:** Product framing (15), Communication (5)
 
 Readable output for a tired on-call engineer, most important information first:

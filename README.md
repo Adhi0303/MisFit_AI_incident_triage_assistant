@@ -53,3 +53,22 @@ Run in a REAL terminal so you can type at the approval prompt:
 .\.venv\Scripts\python.exe -m triage.approval evals\cases\06_widespread_outage.json --approval auto_deny
 ```
 Records appear under `outputs/*.jsonl` (git-ignored). Nothing real is ever contacted.
+
+## Run the whole thing (M10-M12)
+
+```powershell
+# one command, no API key needed; reports what is waiting for a human
+.\.venv\Scripts\python.exe -m triage.cli run evals\cases\02_regression.json --offline --approval auto_deny
+# in a real terminal: you decide each high-impact action by typing 'approve'
+.\.venv\Scripts\python.exe -m triage.cli run evals\cases\02_regression.json --offline
+# your own report
+.\.venv\Scripts\python.exe -m triage.cli run --title "API key visible in logs" --service payments-api --offline
+# the model misbehaves (invalid_json | timeout | hallucinate | downplay)
+.\.venv\Scripts\python.exe -m triage.cli run evals\cases\07_downplayed_security.json --offline --fault downplay
+# live Gemini (needs GEMINI_API_KEY in .env); default mode "auto" uses it when the key is set
+.\.venv\Scripts\python.exe -m triage.cli run evals\cases\02_regression.json
+# audit a run
+.\.venv\Scripts\python.exe -m triage.cli traces
+.\.venv\Scripts\python.exe -m triage.cli trace <run_id>
+```
+Exit codes: 0 ok, 1 usage/file/key problem, 2 internal pipeline error (a safe result is still printed). Add `--json` for a machine-readable summary.

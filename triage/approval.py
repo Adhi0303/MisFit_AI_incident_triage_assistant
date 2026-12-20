@@ -118,7 +118,8 @@ def request_approval(call: ToolCall, result: TriageResult, signals: Optional[Sig
 
 
 def execute_with_gate(call: ToolCall, toolbox: ToolBox, result: TriageResult, signals: Optional[Signals] = None,
-                      *, mode: str = "interactive", **kwargs: Any) -> ToolCall:
+                      *, mode: str = "interactive", on_approval: Optional[Callable[[ToolCall, Approval], Any]] = None,
+                      **kwargs: Any) -> ToolCall:
     """Run one planned call safely. Never raises for a denied/invalid action: it returns the call
     with status executed | denied | pending_approval | refused."""
     c = call.model_copy(deep=True)
@@ -131,6 +132,11 @@ def execute_with_gate(call: ToolCall, toolbox: ToolBox, result: TriageResult, si
         return toolbox.execute(c)
 
     approval = request_approval(c, result, signals, mode=mode, **kwargs)
+    if on_approval is not None:                                 # lets the orchestrator trace every decision
+        try:
+            on_approval(c, approval)
+        except Exception:                                       # observing must never change the outcome
+            pass
     if approval.decision != "approved":
         # a human's explicit "no" is 'denied'; no human present leaves it 'pending_approval' for a person to decide
         c.status = "denied" if approval.decided_by_human else "pending_approval"

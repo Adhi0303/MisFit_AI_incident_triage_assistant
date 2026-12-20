@@ -22,6 +22,7 @@ from typing import Any, Callable, Optional
 from .config import OUTPUT_DIR
 from .context import load_context
 from .schemas import Approval, Context, Incident, Signals, ToolCall, TriageResult
+from .signals import CORE_SERVICES
 from .tool_registry import TOOL_IMPACT, impact_of
 
 SEVERITIES = {"SEV1", "SEV2", "SEV3", "SEV4"}
@@ -203,6 +204,22 @@ class ToolBox:
 
 
 # ============================================================ building calls from a plan
+def _page_target(signals: Signals, incident: Incident, ctx: Context) -> tuple[Optional[str], str]:
+    """Whom to page. The reported service; or, during a health-detected outage where the report
+    names no single service, the most critical unhealthy one (down before degraded, core first)."""
+    svc = signals.resolved_service or incident.service
+    if svc:
+        return svc, ""
+    if signals.health_outage:
+        unhealthy = [s for s, h in ctx.service_health.items() if h.status != "healthy"]
+        if unhealthy:
+            ranked = sorted(unhealthy, key=lambda s: (ctx.service_health[s].status != "down",
+                                                      s not in CORE_SERVICES, s))
+            others = ranked[1:]
+            return ranked[0], (f" Also affected: {', '.join(others)}." if others else "")
+    return None, ""
+
+
 def calls_from_plan(result: TriageResult, incident: Incident, signals: Signals, ctx: Context) -> list[ToolCall]:
     """One ToolCall per tool in the plan (first occurrence). Arguments come from the incident, signals
     and mock data, not from model prose, except the short `reason` text which is cleaned."""
@@ -228,7 +245,9 @@ def calls_from_plan(result: TriageResult, incident: Incident, signals: Signals, 
             args = {**base, "ticket_id": ticket,
                     "comment": clean_text(f"Duplicate report {incident.id} ({incident.source}): {incident.title}", 500)}
         elif tool == "page_owner":
-            args = {**base, "service": service, "reason": reason, "severity": result.severity}
+            target, also = _page_target(signals, incident, ctx)
+            args = {**base, "service": target, "reason": clean_text(step.step + also, 400),
+                    "severity": result.severity}
         elif tool == "escalate_security":
             args = {**base, "reason": reason, "severity": result.severity, "evidence_ids": list(result.evidence_ids)}
         else:  # propose_rollback
