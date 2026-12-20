@@ -179,7 +179,9 @@ Runs **before** the LLM. Its output goes into the prompt **and** into the policy
 
 ---
 
-### M4. Retrieval (`triage/retrieval.py`)
+### M4. Retrieval (`triage/retrieval.py`) — DONE
+Implemented with 63 tests. Scoring = keyword hits + incident-type match + rare-term overlap (+ a service bonus that only counts alongside real text overlap); threshold `MIN_SCORE`. `k` caps runbooks and past incidents separately. Injection text is removed from the query; flagged reports get extra search terms; a deploy only implies "regression" if the report describes a symptom. Manual CLI: `python -m triage.retrieval <case.json> --debug`.
+
 **Layer:** deterministic · **Serves:** Grounding (20)
 
 ```python

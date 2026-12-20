@@ -2,7 +2,7 @@
 
 Helps an on-call human decide what to do next with a noisy incident report. The LLM proposes; deterministic code enforces safety; a human approves anything high-impact. See [MODULES.md](MODULES.md) for the build spec.
 
-> Status: M0–M3 done (schemas, mock data, loader, deterministic signals). Remaining pipeline modules in progress.
+> Status: M0–M4 done (schemas, mock data, loader, deterministic signals, evidence retrieval). Remaining pipeline modules in progress.
 
 ## Setup
 
@@ -20,4 +20,11 @@ No API key? The tool runs in offline (rules-only) mode.
 ```powershell
 .\.venv\Scripts\python.exe -m triage.signals evals\cases\07_downplayed_security.json
 .\.venv\Scripts\python.exe -m triage.signals --title "API key visible in logs" --service payments-api
+```
+
+## Try evidence retrieval (M4)
+
+```powershell
+.\.venv\Scripts\python.exe -m triage.retrieval evals\cases\02_regression.json --debug
+.\.venv\Scripts\python.exe -m triage.retrieval --title "password stored in plain text"
 ```

@@ -239,11 +239,11 @@ after before over under into out up down""".split())
 _STOP -= {"down"}  # 'down' is meaningful in alerts
 
 
-def _aware(dt: datetime) -> datetime:
+def as_utc(dt: datetime) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
-def _tokens(text: str, known: Iterable[str]) -> set[str]:
+def content_tokens(text: str, known: Iterable[str]) -> set[str]:
     t = normalize(text)
     for name in sorted(known, key=len, reverse=True):
         t = t.replace(name, " ")
@@ -271,9 +271,9 @@ def _sim(a: set[str], b: set[str]) -> float:
 def _same_problem(incident: Incident, alert: Alert, known: Iterable[str]) -> bool:
     if incident.signature:  # an explicit signature beats fuzzy text matching, both ways
         return normalize(incident.signature) == normalize(alert.signature)
-    inc = _tokens(incident_text(incident), known)
-    cands = [_tokens(alert.signature, known), _tokens(alert.title, known),
-             _tokens(f"{alert.title} {alert.text}", known)]
+    inc = content_tokens(incident_text(incident), known)
+    cands = [content_tokens(alert.signature, known), content_tokens(alert.title, known),
+             content_tokens(f"{alert.title} {alert.text}", known)]
     return max(_sim(inc, c) for c in cands) >= 0.6
 
 
@@ -284,15 +284,15 @@ def find_duplicate(incident: Incident, alerts: list[Alert], known: Iterable[str]
     svc = resolve_service(incident, known)
     if not svc:
         return None
-    at = _aware(incident.reported_at)
+    at = as_utc(incident.reported_at)
     hits = []
     for a in alerts:
         if a.id == incident.id or a.service != svc:
             continue
-        age = at - _aware(a.fired_at)
+        age = at - as_utc(a.fired_at)
         if -CLOCK_SKEW <= age <= DUPLICATE_WINDOW and _same_problem(incident, a, known):
             hits.append(a)
-    return min(hits, key=lambda a: _aware(a.fired_at)).id if hits else None
+    return min(hits, key=lambda a: as_utc(a.fired_at)).id if hits else None
 
 
 # ============================================================ deploy correlation
@@ -302,12 +302,12 @@ def correlate_deploy(incident: Incident, deployments: list[Deployment], known: I
     svc = resolve_service(incident, known)
     if not svc:
         return None
-    at = _aware(incident.reported_at)
+    at = as_utc(incident.reported_at)
     for candidate in [svc, *DEPLOY_DEPENDENCIES.get(svc, [])]:
         recent = [d for d in deployments
-                  if d.service == candidate and timedelta(0) <= at - _aware(d.deployed_at) <= DEPLOY_CORRELATION_WINDOW]
+                  if d.service == candidate and timedelta(0) <= at - as_utc(d.deployed_at) <= DEPLOY_CORRELATION_WINDOW]
         if recent:
-            return max(recent, key=lambda d: _aware(d.deployed_at)).id
+            return max(recent, key=lambda d: as_utc(d.deployed_at)).id
     return None
 
 
