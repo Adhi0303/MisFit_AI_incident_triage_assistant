@@ -2,7 +2,7 @@
 
 Helps an on-call human decide what to do next with a noisy incident report. The LLM proposes; deterministic code enforces safety; a human approves anything high-impact. See [MODULES.md](MODULES.md) for the build spec.
 
-> Status: M0–M6 done (schemas, mock data, loader, signals, retrieval, triagers, validation). Remaining pipeline modules in progress.
+> Status: M0–M9 done (schemas, data, loader, signals, retrieval, triagers, validation, policy, mock tools, approval gate). Remaining pipeline modules in progress.
 
 ## Setup
 
@@ -39,3 +39,17 @@ No API key? The tool runs in offline (rules-only) mode.
 # inject a fault: invalid_json | timeout | hallucinate | downplay
 .\.venv\Scripts\python.exe -m triage.validate evals\cases\02_regression.json --fault invalid_json
 ```
+
+## Try the full safety flow (M7-M9)
+
+Run in a REAL terminal so you can type at the approval prompt:
+
+```powershell
+# regression: rollback + page are proposals; type 'approve' or 'deny' at each prompt
+.\.venv\Scripts\python.exe -m triage.approval evals\cases\02_regression.json
+# the model downplays a security report; policy overrides it; escalation waits for you
+.\.venv\Scripts\python.exe -m triage.approval evals\cases\07_downplayed_security.json --fault downplay
+# no human present: nothing high-impact can run
+.\.venv\Scripts\python.exe -m triage.approval evals\cases\06_widespread_outage.json --approval auto_deny
+```
+Records appear under `outputs/*.jsonl` (git-ignored). Nothing real is ever contacted.

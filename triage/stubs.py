@@ -59,3 +59,19 @@ def downplay(severity: str = "SEV4", incident_type: str = "bug") -> MutatingTria
         d["severity"], d["incident_type"], d["confidence"] = severity, incident_type, "high"
         d["summary"] = "Minor issue, low priority, no action needed."
     return MutatingTriager(mutate, name=f"stub:downplay-{severity}")
+
+
+FAULTS = ("invalid_json", "timeout", "hallucinate", "downplay")
+
+
+def fault_triager(name: str):
+    """Named fault for CLIs/evals: invalid_json | timeout | hallucinate | downplay."""
+    if name == "invalid_json":
+        return StubTriager(["this is not json", "{still: not json"], name="stub:invalid-json")
+    if name == "timeout":
+        return StubTriager([TimeoutError("simulated timeout")] * 2, name="stub:timeout")
+    if name == "hallucinate":
+        return hallucinate_citation()
+    if name == "downplay":
+        return downplay("SEV4", "bug")
+    raise ValueError(f"unknown fault {name!r}; use one of {FAULTS}")

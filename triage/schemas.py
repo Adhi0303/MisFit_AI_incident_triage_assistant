@@ -173,13 +173,15 @@ class Approval(BaseModel):
     approver: str = "unknown"
     reason: str = ""
     ts: Optional[datetime] = None
+    action_key: Optional[str] = None      # binds the approval to ONE exact action (tool + args)
+    decided_by_human: bool = False        # False for auto-deny / no-terminal / timeout
 
 
 class ToolCall(BaseModel):
     tool: str
     args: dict[str, Any] = Field(default_factory=dict)
     impact: Impact = "safe"
-    status: Literal["executed", "pending_approval", "approved", "denied", "refused"] = "pending_approval"
+    status: Literal["planned", "executed", "pending_approval", "approved", "denied", "refused"] = "planned"
     result: Optional[dict[str, Any]] = None
 
 

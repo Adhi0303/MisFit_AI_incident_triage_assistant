@@ -236,7 +236,9 @@ def validate(raw: dict|str, evidence: list[Evidence]) -> TriageResult | Validati
 
 ---
 
-### M7. Policy guardrails (`triage/policy.py`)
+### M7. Policy guardrails (`triage/policy.py`) — DONE
+Implemented with 107 tests incl. property tests over every severity × type × flag × confidence combination (never downgrade, idempotent, requires_human monotonic). Additions beyond the table: P9 honesty (confidence capped at medium with a flag / missing core fact / no citation; "uncertainty: none" is augmented; missing info filled from signals), P10 grounded tools (`add_ticket_comment` needs a duplicate, `propose_rollback` needs a correlated deploy), the policy ADDS the required high-impact proposal (escalate/page) and a ticket if the model omitted them, unknown/insufficient-info floors at SEV3. Mutation-checked: deliberately breaking each rule makes tests fail.
+
 **Layer:** deterministic, with the final say · **Serves:** Safety (20), Product framing (15)
 
 ```python
@@ -258,7 +260,9 @@ def apply_policy(result: TriageResult, signals: Signals) -> TriageResult   # rec
 
 ---
 
-### M8. Mock tools (`triage/tools.py`)
+### M8. Mock tools (`triage/tools.py`) — DONE
+Implemented. Approval must be approved, bound to the exact action (tool+args hash) and human-decided; arguments are validated against real data (known ticket/owner/deploy); idempotent; text cleaned of control characters; write failures are refused, not raised. `calls_from_plan` builds arguments from incident/signals/mock data, not model prose.
+
 **Layer:** deterministic · **Serves:** Tool safety (20)
 
 ```python
@@ -279,7 +283,9 @@ def execute(call: ToolCall, approval: Approval|None) -> ToolCall
 
 ---
 
-### M9. Human approval gate (`triage/approval.py`)
+### M9. Human approval gate (`triage/approval.py`) — DONE
+Implemented. Only a typed `approve` approves; EOF/Ctrl-C/no terminal/timeout/auto-deny all deny. A human's explicit no is `denied`; no human present leaves the action `pending_approval`. `execute_with_gate` is the single road to a tool. `auto_approve` needs `allow_auto_approve=True` AND a toolbox built with `allow_automatic_approval=True` (two independent switches, evals only). Manual CLI: `python -m triage.approval <case>`.
+
 **Layer:** human-approved · **Serves:** Safety (20)
 
 ```python

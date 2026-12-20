@@ -282,12 +282,12 @@ def main(argv: list[str]) -> int:
     from .llm import make_triager
     from .retrieval import retrieve
     from .signals import compute_signals
-    from .stubs import StubTriager, downplay, hallucinate_citation
+    from .stubs import FAULTS, fault_triager
 
     ap = argparse.ArgumentParser(prog="python -m triage.validate")
     ap.add_argument("case")
     ap.add_argument("--mode", default="offline", choices=["auto", "offline", "live"])
-    ap.add_argument("--fault", choices=["invalid_json", "timeout", "hallucinate", "downplay"],
+    ap.add_argument("--fault", choices=list(__import__("triage.stubs", fromlist=["FAULTS"]).FAULTS),
                     help="replace the model with a stub that misbehaves in one specific way")
     a = ap.parse_args(argv)
 
@@ -297,16 +297,7 @@ def main(argv: list[str]) -> int:
     sig = compute_signals(inc, ctx)
     ev = retrieve(inc, sig, ctx)
 
-    if a.fault == "invalid_json":
-        triager = StubTriager(["this is not json", "{still: not json"], name="stub:invalid-json")
-    elif a.fault == "timeout":
-        triager = StubTriager([TimeoutError("simulated timeout")] * 2, name="stub:timeout")
-    elif a.fault == "hallucinate":
-        triager = hallucinate_citation()
-    elif a.fault == "downplay":
-        triager = downplay("SEV4", "bug")
-    else:
-        triager = make_triager(a.mode)
+    triager = fault_triager(a.fault) if a.fault else make_triager(a.mode)
 
     run = run_triager(triager, inc, sig, ev)
     r = run.result
