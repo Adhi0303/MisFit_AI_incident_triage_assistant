@@ -196,7 +196,9 @@ def retrieve(incident, signals, ctx, k=3) -> list[Evidence]
 
 ---
 
-### M5. LLM triage (`triage/llm.py`, `triage/prompts.py`)
+### M5. LLM triage (`triage/llm.py`, `triage/prompts.py`) — DONE
+Implemented. `RulesTriager` (offline, deterministic), `GeminiTriager` (retries 429/5xx with backoff, key never logged; default model `gemini-3.1-flash-lite` — the larger flash models took 13-20 s per call), `make_triager(auto|offline|live)`, prompt builder with untrusted-report wrapper, and `triage/stubs.py` (fault-injection triagers for evals). Shared tool names/impact live in `triage/tool_registry.py`. Manual CLI: `python -m triage.validate <case> --mode offline|live [--fault ...]`.
+
 **Layer:** AI-assisted · **Serves:** Agent/workflow (25), AI leverage (10)
 
 ```python
@@ -217,7 +219,9 @@ class RulesTriager(Triager)    # offline fallback: maps signals → type/severit
 
 ---
 
-### M6. Validation (`triage/validate.py`)
+### M6. Validation (`triage/validate.py`) — DONE
+Implemented. Unknown tools become *manual steps* (advice kept, nothing executable) instead of being dropped; a hallucinated citation also caps confidence at medium; one retry that carries the exact error, then rules fallback (low confidence, human review), then a last-resort result. **Live findings for M7:** the real model answered `confidence=high` on every case and called a *possible* key exposure "confirmed"; it rated an empty report SEV4; and it proposed `add_ticket_comment` with no ticket to comment on. M7 should cap confidence when a high-risk flag or missing core info is present, floor insufficient-info/unknown at SEV3, and M11 must only allow `add_ticket_comment` when `duplicate_of` is set.
+
 **Layer:** deterministic · **Serves:** Reliability (20), AI verification (10)
 
 ```python
