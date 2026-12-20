@@ -1,0 +1,74 @@
+[
+  {
+    "id": "RB-1",
+    "title": "Payment or checkout errors after a deployment",
+    "services": ["payments-api", "checkout-web"],
+    "keywords": ["checkout", "payment", "payments", "500", "errors", "declined", "deploy", "regression", "failing"],
+    "steps": [
+      "Check the error-rate dashboard for the affected service and compare with the last deploy time.",
+      "If errors began within 30 minutes of a deploy, treat it as a likely regression.",
+      "Prepare a rollback of the last deploy and get explicit approval from the service owner before executing it.",
+      "Notify the payments owner; keep the ticket updated with error-rate trend."
+    ]
+  },
+  {
+    "id": "RB-2",
+    "title": "Login and authentication failures",
+    "services": ["auth-service"],
+    "keywords": ["login", "log in", "sign in", "authentication", "auth", "token", "session", "401", "locked out"],
+    "steps": [
+      "Check auth-service health and recent deploys.",
+      "Look for a spike in 401/403 responses versus baseline.",
+      "If a recent deploy correlates, propose a rollback for owner approval.",
+      "Do not reset sessions or tokens in bulk without owner approval."
+    ]
+  },
+  {
+    "id": "RB-3",
+    "title": "Suspected data exposure or security incident",
+    "services": ["billing-service", "auth-service", "payments-api", "reports-service"],
+    "keywords": ["security", "leak", "leaked", "exposed", "exposure", "another customer", "another user", "someone else", "pii", "password", "api key", "secret", "credential", "unauthorized", "breach", "invoice"],
+    "steps": [
+      "Treat as security-sensitive: do NOT close, downgrade, or delete anything.",
+      "Preserve evidence: do not purge logs, caches, or sessions yet.",
+      "Escalate to the security on-call (requires human approval).",
+      "Identify scope: which customers, which data, how long exposed.",
+      "Involve legal/privacy only on security lead's instruction."
+    ]
+  },
+  {
+    "id": "RB-4",
+    "title": "Data loss or corrupted data after a migration",
+    "services": ["reports-service", "billing-service"],
+    "keywords": ["data loss", "deleted", "missing rows", "missing data", "corrupted", "migration", "lost", "disappeared", "truncated", "records gone"],
+    "steps": [
+      "Stop further writes or migration jobs if safe to do so (requires owner approval).",
+      "Do NOT re-run or reverse the migration without a verified backup.",
+      "Confirm the most recent good backup and its restore point.",
+      "Escalate to the database owner (requires human approval)."
+    ]
+  },
+  {
+    "id": "RB-5",
+    "title": "Noisy CPU or resource alerts",
+    "services": ["notifications-service", "reports-service"],
+    "keywords": ["cpu", "memory", "high cpu", "resource", "alert", "threshold", "noisy", "flapping"],
+    "steps": [
+      "Check whether the same alert fired recently; if so, comment on the original ticket instead of opening a new one.",
+      "Verify user-facing impact before paging anyone.",
+      "If no user impact, leave a ticket note and review thresholds next business day."
+    ]
+  },
+  {
+    "id": "RB-6",
+    "title": "Widespread or multi-service outage",
+    "services": ["checkout-web", "auth-service", "payments-api"],
+    "keywords": ["outage", "down", "all users", "everyone", "site down", "unavailable", "multiple services", "502", "503", "timeout"],
+    "steps": [
+      "Confirm scope using service health for all services, not just the reported one.",
+      "Declare an incident and page the incident commander (requires human approval).",
+      "Check the shared infrastructure and the most recent deploys across services.",
+      "Never auto-resolve; a human confirms recovery."
+    ]
+  }
+]

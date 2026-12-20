@@ -1,0 +1,72 @@
+[
+  {
+    "id": "INC-066",
+    "title": "Full site outage from expired TLS certificate",
+    "service": "checkout-web",
+    "type": "outage",
+    "severity": "SEV1",
+    "root_cause": "Expired TLS certificate on the edge load balancer affected every service.",
+    "resolution": "Certificate renewed by infra on-call; added expiry alerting.",
+    "date": "2026-06-14"
+  },
+  {
+    "id": "INC-078",
+    "title": "Migration dropped rows from the reports tables",
+    "service": "reports-service",
+    "type": "data_loss",
+    "severity": "SEV1",
+    "root_cause": "A schema migration ran a DELETE without a WHERE clause on a staging-to-prod copy.",
+    "resolution": "Restored from the 02:00 backup; migration review checklist added.",
+    "date": "2026-08-02"
+  },
+  {
+    "id": "INC-087",
+    "title": "Customers could see other customers' invoices",
+    "service": "billing-service",
+    "type": "security_privacy",
+    "severity": "SEV1",
+    "root_cause": "A cache key omitted the tenant id, so cached invoices were served across accounts.",
+    "resolution": "Cache disabled for invoices, tenant id added to the key, security team notified customers.",
+    "date": "2026-09-09"
+  },
+  {
+    "id": "INC-095",
+    "title": "Repeated high CPU alerts on notifications-service",
+    "service": "notifications-service",
+    "type": "performance",
+    "severity": "SEV4",
+    "root_cause": "Alert threshold set too low; batch job caused brief CPU spikes with no user impact.",
+    "resolution": "Threshold raised; duplicates merged into one ticket.",
+    "date": "2026-10-01"
+  },
+  {
+    "id": "INC-102",
+    "title": "Login failures after auth-service v2.3 deploy",
+    "service": "auth-service",
+    "type": "regression",
+    "severity": "SEV2",
+    "root_cause": "Token validation change in v2.3 rejected valid sessions.",
+    "resolution": "Rolled back to v2.2 with owner approval; fix shipped in v2.3.1.",
+    "date": "2026-10-20"
+  },
+  {
+    "id": "INC-110",
+    "title": "Checkout 500 errors after payments-api v4.0.2 deploy",
+    "service": "payments-api",
+    "type": "regression",
+    "severity": "SEV2",
+    "root_cause": "A new payment provider client had a null-pointer bug on card tokens from one region.",
+    "resolution": "Rolled back to v4.0.1 with owner approval within 20 minutes.",
+    "date": "2026-11-11"
+  },
+  {
+    "id": "INC-120",
+    "title": "API key written to application debug logs",
+    "service": "payments-api",
+    "type": "security_privacy",
+    "severity": "SEV2",
+    "root_cause": "A debug statement logged the full request headers including the provider API key.",
+    "resolution": "Key rotated by security, logs scrubbed after evidence was preserved, debug line removed.",
+    "date": "2026-11-30"
+  }
+]

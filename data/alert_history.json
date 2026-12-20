@@ -1,0 +1,29 @@
+[
+  {
+    "id": "ALERT-301",
+    "service": "notifications-service",
+    "signature": "high-cpu",
+    "title": "CPU above 90% on notifications-service",
+    "text": "CPU above 90% for 5 minutes on notifications-service worker pool.",
+    "fired_at": "2026-12-20T09:55:00Z",
+    "ticket_id": "TCK-2001"
+  },
+  {
+    "id": "ALERT-305",
+    "service": "billing-service",
+    "signature": "cross-tenant-invoice-exposure",
+    "title": "Customer reports seeing another account's invoice",
+    "text": "A customer says invoice page shows another customer's invoice and details.",
+    "fired_at": "2026-12-20T09:48:00Z",
+    "ticket_id": "TCK-2005"
+  },
+  {
+    "id": "ALERT-290",
+    "service": "reports-service",
+    "signature": "slow-export",
+    "title": "Slow report export",
+    "text": "Report export taking longer than usual for a few users.",
+    "fired_at": "2026-12-19T14:00:00Z",
+    "ticket_id": "TCK-1990"
+  }
+]

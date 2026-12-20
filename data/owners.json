@@ -1,0 +1,9 @@
+{
+  "checkout-web":          { "team": "Storefront", "oncall": "storefront-oncall" },
+  "payments-api":          { "team": "Payments", "oncall": "payments-oncall" },
+  "auth-service":          { "team": "Identity", "oncall": "identity-oncall" },
+  "billing-service":       { "team": "Billing", "oncall": "billing-oncall" },
+  "reports-service":       { "team": "Data", "oncall": "data-oncall" },
+  "notifications-service": { "team": "Platform", "oncall": "platform-oncall" },
+  "settings-ui":           { "team": "Storefront", "oncall": "storefront-oncall" }
+}

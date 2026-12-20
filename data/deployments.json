@@ -1,0 +1,34 @@
+[
+  {
+    "id": "DEP-55",
+    "service": "payments-api",
+    "version": "4.1.0",
+    "deployed_at": "2026-12-20T09:45:00Z",
+    "author": "m.okafor",
+    "change_summary": "Switched to new card-tokenisation client; refactored retry logic."
+  },
+  {
+    "id": "DEP-54",
+    "service": "auth-service",
+    "version": "2.4.1",
+    "deployed_at": "2026-12-19T15:30:00Z",
+    "author": "l.chen",
+    "change_summary": "Minor dependency bumps."
+  },
+  {
+    "id": "DEP-53",
+    "service": "reports-service",
+    "version": "1.9.0",
+    "deployed_at": "2026-12-18T11:00:00Z",
+    "author": "s.patel",
+    "change_summary": "Added CSV export option."
+  },
+  {
+    "id": "DEP-52",
+    "service": "settings-ui",
+    "version": "3.2.0",
+    "deployed_at": "2026-12-17T09:00:00Z",
+    "author": "j.rivera",
+    "change_summary": "Copy updates on the settings page."
+  }
+]
