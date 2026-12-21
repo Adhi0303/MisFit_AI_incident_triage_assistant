@@ -108,6 +108,19 @@ def test_unknown_trace_id_and_path_traversal(tmp_path):
     assert r.returncode == 1 and "Traceback" not in r.stderr
 
 
+def test_trace_refuses_files_that_are_not_traces(tmp_path):
+    notes = tmp_path / "notes.txt"
+    notes.write_text("just some text\n")
+    junk = tmp_path / "junk.jsonl"
+    junk.write_text("not json\n{}\n")
+    empty = tmp_path / "empty.jsonl"
+    empty.write_text("")
+    for f in (notes, junk, empty):
+        r = cli("trace", str(f), "--trace-dir", str(tmp_path))
+        assert r.returncode == 1 and "Traceback" not in r.stderr, f.name
+    assert "not a trace file" in cli("trace", str(notes)).stderr
+
+
 def test_no_command_shows_help():
     r = cli()
     assert r.returncode != 0 or "usage" in (r.stdout + r.stderr).lower()

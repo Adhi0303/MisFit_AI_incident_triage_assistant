@@ -111,14 +111,17 @@ def cmd_run(a) -> int:
 def cmd_trace(a) -> int:
     run = a.run.strip()
     ref: object = run
-    if os.path.isfile(run):
+    if os.path.isfile(run):                      # an explicit file is allowed, but only if it really is a trace
+        if not run.lower().endswith(".jsonl"):
+            return _fail(f"{run} is not a trace file (traces end in .jsonl)")
         ref = Path(run)
     try:
-        print(format_trace(read_trace(ref, trace_dir=Path(a.trace_dir)), raw=a.raw))
-    except FileNotFoundError as e:
+        events = read_trace(ref, trace_dir=Path(a.trace_dir))
+    except (FileNotFoundError, ValueError) as e:
         return _fail(str(e))
-    except ValueError as e:
-        return _fail(str(e))
+    if not events:
+        return _fail(f"no trace events found in {run}")
+    print(format_trace(events, raw=a.raw))
     return 0
 
 
