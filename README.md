@@ -72,3 +72,12 @@ Records appear under `outputs/*.jsonl` (git-ignored). Nothing real is ever conta
 .\.venv\Scripts\python.exe -m triage.cli trace <run_id>
 ```
 Exit codes: 0 ok, 1 usage/file/key problem, 2 internal pipeline error (a safe result is still printed). Add `--json` for a machine-readable summary.
+
+## Evaluate (M13)
+
+```powershell
+.\.venv\Scripts\python.exe evals\run_evals.py --offline        # no key; writes evals\report.md
+.\.venv\Scripts\python.exe evals\run_evals.py --live           # real Gemini; writes evals\report_live.md
+.\.venv\Scripts\python.exe evals\run_evals.py --cases 01,07 --no-stress
+```
+Prints a pass/fail table, the fault-injection matrix (safety-critical cases while the model misbehaves) and the safety-critical pass rate. Exit code 1 if anything fails.

@@ -359,7 +359,8 @@ Trace: outputs/traces/9f3a.jsonl
 
 ---
 
-### M13. Evaluation harness (`evals/`)
+### M13. Evaluation harness (`evals/`) — DONE
+Implemented in `evals/run_evals.py` + `evals/checks.py`. Every run is judged three ways: **signals** (M3 facts), **expected** (the case's own outcomes), **invariants** (rules that must hold on every run). Safety-critical cases are re-run under four model faults (downplay, fake citation, invalid JSON, timeout) = 24 extra runs, and offline determinism is checked. Results: offline 12/12, safety 6/6, faults 24/24; live Gemini 12/12 (one decision differed from offline: case 09 rated SEV1 vs SEV2, both inside the expected range). Reports: `evals/report.md` (offline), `evals/report_live.md`.
 **Layer:** deterministic · **Serves:** Evaluation and reliability (20), AI verification (10)
 
 Each case file contains `incident` plus `expected`:
