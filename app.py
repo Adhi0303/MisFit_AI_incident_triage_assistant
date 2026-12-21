@@ -13,6 +13,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from triage.config import NOW, OUTPUT_DIR, ROOT, TRACE_DIR
+from triage.handover import render_handover
 from triage.context import load_context
 from triage.trace import _detail, format_trace, list_runs, read_trace
 from ui import components as C
@@ -165,6 +166,14 @@ with tab_triage:
             st.markdown("### Plan")
             st.markdown(C.plan_html(out), unsafe_allow_html=True)
             st.caption(f"Run {out.run_id}. {out.latency_ms} ms. Triager: {out.triager_name}.")
+        st.markdown("### Hand over")
+        st.markdown('<p class="fine">A short summary to paste into Slack or a ticket. It reflects the decisions made so far, and '
+                    'report text is defanged so a pasted note cannot mention anyone or link anywhere.</p>', unsafe_allow_html=True)
+        fmt = st.radio("Paste into", ["slack", "markdown"], key="note_format", horizontal=True,
+                       format_func=lambda k: "Slack" if k == "slack" else "Ticket (Markdown)")
+        note = render_handover(out, fmt)
+        st.code(note, language=None, wrap_lines=True)          # the code block has a built-in copy button
+        st.download_button("Download as text", note, file_name=f"handover-{out.run_id}.txt", key="dl_note")
 
 # ----------------------------------------------------------------- trace
 with tab_trace:

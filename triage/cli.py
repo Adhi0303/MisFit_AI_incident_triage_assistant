@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from .config import NOW, OUTPUT_DIR, TRACE_DIR
 from .context import load_context
 from .llm import MissingApiKey, make_triager
+from .handover import FORMATS as HANDOVER_FORMATS, render_handover
 from .pipeline import CASE_FAULTS, run_case, run_triage
 from .render import render_report
 from .schemas import Incident
@@ -50,6 +51,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--out-dir", default=str(OUTPUT_DIR)), r.add_argument("--trace-dir", default=str(TRACE_DIR))
     r.add_argument("--json", action="store_true", help="print a machine-readable summary instead of the report")
     r.add_argument("--no-color", action="store_true")
+    r.add_argument("--handover", choices=HANDOVER_FORMATS,
+                   help="print a short paste-ready note for Slack or a ticket instead of the full report")
 
     t = sub.add_parser("trace", help="replay a recorded run")
     t.add_argument("run", help="run id (or path to a .jsonl trace)")
@@ -66,6 +69,8 @@ def _use_color(a) -> bool:
 
 def cmd_run(a) -> int:
     mode = "offline" if a.offline else a.mode
+    if a.handover and a.json:
+        return _fail("choose one of --handover and --json, not both")
     if a.approver:
         os.environ["TRIAGE_APPROVER"] = a.approver
     approval_kwargs = {"output_fn": (lambda s: print(s, file=sys.stderr))} if a.json else {}
@@ -94,7 +99,9 @@ def cmd_run(a) -> int:
     except (ValidationError, ValueError, KeyError) as e:
         return _fail(f"invalid incident or option: {str(e).splitlines()[0] if str(e) else type(e).__name__}")
 
-    if a.json:
+    if a.handover:
+        print(render_handover(out, a.handover))
+    elif a.json:
         print(json.dumps(out.summary(), indent=2, ensure_ascii=True))
     else:
         print(render_report(out, color=_use_color(a)))
