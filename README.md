@@ -1,5 +1,7 @@
 # AI Incident Triage Assistant
 
+[![CI](https://github.com/Adhi0303/MisFit_AI_incident_triage_assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/Adhi0303/MisFit_AI_incident_triage_assistant/actions/workflows/ci.yml)
+
 Helps an on-call engineer decide what to do next with a noisy incident report. It classifies the incident, rates urgency, cites its evidence, says what it does not know, proposes a plan, and runs one safe mock tool. Anything high-impact waits for a person to type `approve`. It never closes, downgrades or resolves an incident.
 
 The model proposes; deterministic code enforces safety; a human approves. Read [DESIGN.md](DESIGN.md) (one page) for the reasoning, [AI_USE.md](AI_USE.md) for how AI was used, and [MODULES.md](MODULES.md) for the build spec.
@@ -22,7 +24,7 @@ Optional live model: copy `.env.example` to `.env`, add a free `GEMINI_API_KEY` 
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Pick a sample case or write your own report, then triage it. The console shows the verdict, evidence, unknowns, what the safety rules changed, and the plan. High-impact actions appear as decision slips: you must type `approve` and confirm; a click alone never approves. Other tabs replay traces, run the evaluation, show the mock data the assistant can see, and list the records the mock tools wrote. It is a local tool with no login.
+Pick a sample case or write your own report, then triage it. The console shows the verdict, evidence, unknowns, what the safety rules changed, and the plan. High-impact actions appear as decision slips: you must type `approve` and confirm; a click alone never approves. Other tabs replay traces, run the evaluation, show the mock data the assistant can see, and list the records the mock tools wrote. The **Hand over** section at the bottom of the Triage tab gives a short note for Slack or a ticket, with a copy button; it follows the decisions you have made so far. It is a local tool with no login.
 
 ## What to try
 
@@ -34,7 +36,7 @@ Pick a sample case or write your own report, then triage it. The console shows t
 | `run evals\cases\11_llm_failure.json --offline` | Model fails; safe fallback, low confidence, human required |
 | `run --title "something is broken" --offline` | Thin report: asks for missing information instead of paging |
 
-(Prefix each with `.\.venv\Scripts\python.exe -m triage.cli`.) Add `--json` for machine-readable output.
+(Prefix each with `.\.venv\Scripts\python.exe -m triage.cli`.) Add `--json` for machine-readable output, or `--handover slack` / `--handover markdown` for a short note to paste into Slack or a ticket.
 
 ## Tests and evaluation
 
@@ -44,7 +46,7 @@ Pick a sample case or write your own report, then triage it. The console shows t
 .\.venv\Scripts\python.exe evals\run_evals.py --live      # same against real Gemini; writes evals\report_live.md
 ```
 
-The evaluation exits with code 1 if any check fails. The pack has 12 cases with expected outcomes in `evals/cases/`; see `evals/report.md` for the latest results.
+The evaluation exits with code 1 if any check fails. GitHub Actions runs the tests and the offline evaluation on every push (no secrets needed) and fails if `.env` or an API key is ever committed. The pack has 12 cases with expected outcomes in `evals/cases/`; see `evals/report.md` for the latest results.
 
 ## Where things are
 
