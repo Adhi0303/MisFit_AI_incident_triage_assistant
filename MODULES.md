@@ -402,7 +402,8 @@ Each case file contains `incident` plus `expected`:
 
 ---
 
-### M14. Documentation
+### M14. Documentation — DONE
+Written: `README.md` (quick start, console, what to try, tests, layout), `DESIGN.md` (one page, ~620 words), `AI_USE.md` (255 words). The user must edit AI_USE.md to match their real involvement, add the time spent, and record the optional video.
 **Serves:** Communication (5), AI leverage (10), Product framing (15)
 
 | File | Contents |
@@ -414,7 +415,8 @@ Each case file contains `incident` plus `expected`:
 
 ---
 
-### M15. Streamlit UI *(stretch, `app.py`)*
+### M15. Streamlit UI (`app.py`, `ui/`) — DONE
+Implemented: severity-banded triage tag, evidence and plan with status, decision slips (type `approve` to confirm; click alone never approves), trace replay, evaluation runner, reference data, mock records. Logic is in `ui/logic.py` (testable without a browser); all report text is escaped in `ui/components.py`. Verified in a real browser (Edge via Playwright) as well as with Streamlit's AppTest.
 Pick a case or paste a report → see the result card, evidence, approve/deny buttons and the trace viewer. Only if M0–M14 are done.
 
 ---
